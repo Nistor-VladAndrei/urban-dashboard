@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  python:
+    build: ./python-service
+    container_name: urban-python
+    environment:
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+    ports:
+      - "5000:5000"
+
+  nest:
+    build: ./backend-nest
+    container_name: urban-nest
+    environment:
+      - PYTHON_BASE_URL=http://python:5000
+      - PORT=3001
+    ports:
+      - "3001:3001"
+    depends_on:
+      - python
+
+  frontend:
+    build: ./frontend
+    container_name: urban-frontend
+    environment:
+      - NEXT_PUBLIC_API_BASE=http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - nest
